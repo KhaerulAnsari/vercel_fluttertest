@@ -13,7 +13,7 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Home"),
+        title: const Text("Welcome"),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
