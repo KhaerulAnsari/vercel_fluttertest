@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1052415309071",
+    "project_id": "jenshop-1f030",
+    "storage_bucket": "jenshop-1f030.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1052415309071:android:e3628d25fec52915d6ba7a",
+        "android_client_info": {
+          "package_name": "com.example.supabase_test"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1052415309071-fgepb17lgeqlcr3d6bgm9tbjb6v06kh4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCK-56mrGxhMGuk0o-K3TKFsnGVRhCOL8k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1052415309071-fgepb17lgeqlcr3d6bgm9tbjb6v06kh4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
