@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_test/screens/notes_page.dart';
 import 'package:supabase_test/screens/notes_page_image.dart';
 import 'package:supabase_test/screens/sign_in.dart';
 import 'package:supabase_test/service/supabase_auth_service.dart';
