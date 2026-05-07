@@ -4,7 +4,7 @@ import 'package:supabase_test/core/constants/style.dart';
 
 class CustomButtonWidgets extends StatelessWidget {
   final String title;
-  final Function onPressed;
+  final Function? onPressed;
   final bool isLoading;
   final bool isBorder;
   final Color? bgButtonColor;
@@ -18,7 +18,7 @@ class CustomButtonWidgets extends StatelessWidget {
   const CustomButtonWidgets({
     super.key,
     required this.title,
-    required this.onPressed,
+     this.onPressed,
     this.isLoading = false,
     this.isBorder = false,
     this.bgButtonColor,
@@ -51,7 +51,10 @@ class CustomButtonWidgets extends StatelessWidget {
           ),
         ),
         onPressed: () {
-          onPressed();
+          if(onPressed != null) {
+            onPressed!();
+          }
+          // onPressed();
         },
         child: isLoading
             ? Center(

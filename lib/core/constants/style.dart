@@ -3,9 +3,13 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_test/core/constants/colors.dart';
 
 class AppStyle {
+  double defaultMargin = 24.0;
+
   TextStyle normalTextStyle = GoogleFonts.poppins();
 
   TextStyle blackTextStyle = GoogleFonts.poppins(color: AppColor.blackColor);
+
+  TextStyle whiteTextStyle = GoogleFonts.poppins(color: AppColor.whiteColor);
 
   TextStyle greyTextStyle = GoogleFonts.poppins(
     color: AppColor.blackColor.withValues(alpha: 0.4),

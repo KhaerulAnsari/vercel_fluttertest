@@ -22,7 +22,7 @@ class UserModel {
       name: json['name'] ?? '',
       phone: json['phone'] ?? '',
       email: json['email'] ?? '',
-      profilePicture: json['profile_picture'] ?? '',
+      profilePicture: json['profile_url'] ?? '',
     );
   }
 }

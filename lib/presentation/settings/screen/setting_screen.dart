@@ -1,19 +1,23 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_test/core/assets/assets.gen.dart';
 import 'package:supabase_test/core/components/custom_appbar_widget.dart';
 import 'package:supabase_test/core/components/custom_button_widgets.dart';
+import 'package:supabase_test/core/components/custom_shimmer_widgets.dart';
+import 'package:supabase_test/core/components/error_load_widget.dart';
 import 'package:supabase_test/core/components/info_dialog.dart';
+import 'package:supabase_test/core/components/shimmer_list.dart';
 import 'package:supabase_test/core/constants/colors.dart';
 import 'package:supabase_test/core/constants/routes.dart';
 import 'package:supabase_test/core/constants/style.dart';
 import 'package:supabase_test/presentation/auth/bloc/sign_out_bloc/sign_out_bloc.dart';
 import 'package:supabase_test/presentation/settings/bloc/get_profile/profile_bloc.dart';
 import 'package:supabase_test/presentation/settings/widgets/managemen_shop_menu.dart';
+import 'package:unicons/unicons.dart';
 
 class SettingScreen extends StatefulWidget {
-  final String? uuid;
-  const SettingScreen({super.key, this.uuid});
+  const SettingScreen({super.key});
 
   @override
   State<SettingScreen> createState() => _SettingScreenState();
@@ -23,9 +27,13 @@ class _SettingScreenState extends State<SettingScreen> {
   @override
   initState() {
     super.initState();
-    if (widget.uuid != null) {
-      context.read<ProfileBloc>().add(ProfileEvent.getProfile(widget.uuid!));
-    }
+
+    // final key = FirebaseAuth.instance.currentUser!.uid;
+    // context.read<ProfileBloc>().add(ProfileEvent.getProfile(key));
+
+    // if (widget.uuid != null) {
+    //   context.read<ProfileBloc>().add(ProfileEvent.getProfile(widget.uuid!));
+    // }
   }
 
   @override
@@ -33,15 +41,18 @@ class _SettingScreenState extends State<SettingScreen> {
     return Scaffold(appBar: appBar(), body: body());
   }
 
-  CustomAppbarWidget appBar() => CustomAppbarWidget(title: 'Pengaturan');
+  CustomAppbarWidget appBar() =>
+      CustomAppbarWidget(isLeading: false, title: 'Pengaturan');
 
   SingleChildScrollView body() {
+    final key = FirebaseAuth.instance.currentUser!.uid;
+
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          profile(),
+          profile(key),
 
           // Manajement
           Text(
@@ -61,12 +72,31 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
-  BlocBuilder<ProfileBloc, ProfileState> profile() {
+  BlocBuilder<ProfileBloc, ProfileState> profile(String key) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
         return state.maybeWhen(
           orElse: () {
-            return Text('State Normal');
+            return Padding(
+              padding: const EdgeInsets.only(top: 20, bottom: 20),
+              child: ErrorLoadWidget(
+                heightIcon: 100,
+                padding: 10,
+                sizeTitle: 16,
+                title: 'Gagal memuat informasi profil',
+                message: 'Terjadi kendala saat mengambil data anda',
+                button: CustomButtonWidgets(
+                  onPressed: () {
+                    context.read<ProfileBloc>().add(
+                      ProfileEvent.getProfile(key),
+                    );
+                  },
+                  title: 'Coba Lagi',
+                  leftIcon: Icon(UniconsLine.redo, color: AppColor.whiteColor),
+                  width: 180,
+                ),
+              ),
+            );
           },
           success: (user) {
             return Container(
@@ -81,7 +111,10 @@ class _SettingScreenState extends State<SettingScreen> {
                 children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundColor: AppColor.greenColor.withValues(alpha: 0.8),
+                    backgroundColor: AppColor.greyColor.withValues(alpha: 0.3),
+                    backgroundImage: user.profilePicture.isNotEmpty
+                        ? NetworkImage(user.profilePicture)
+                        : null,
                     child: user.profilePicture.isNotEmpty
                         ? null
                         : Text(
@@ -148,7 +181,35 @@ class _SettingScreenState extends State<SettingScreen> {
           },
 
           loading: () {
-            return const Center(child: CircularProgressIndicator());
+            return CustomShimmerWidgets(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: ShimmerList(),
+              ),
+            );
+          },
+
+          failure: (message) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 20, bottom: 20),
+              child: ErrorLoadWidget(
+                heightIcon: 90,
+                padding: 10,
+                sizeTitle: 16,
+                title: 'Gagal memuat informasi profil',
+                message: 'Terjadi kendala koneksi saat mengambil data anda',
+                button: CustomButtonWidgets(
+                  onPressed: () {
+                    context.read<ProfileBloc>().add(
+                      ProfileEvent.getProfile(key),
+                    );
+                  },
+                  title: 'Coba Lagi',
+                  leftIcon: Icon(UniconsLine.redo, color: AppColor.whiteColor),
+                  width: 180,
+                ),
+              ),
+            );
           },
         );
       },
@@ -167,7 +228,9 @@ class _SettingScreenState extends State<SettingScreen> {
         spacing: 18,
         children: [
           SettingsMenu(
-            onTap: () {},
+            onTap: () {
+              Navigator.pushNamed(context, AppRoute.myShopScreen);
+            },
             imageAsset: Assets.icons.icSettingShop.path,
             title: 'Daftar Toko',
             subtitle: '2 Toko Sedang di Kelola',
@@ -237,35 +300,40 @@ class _SettingScreenState extends State<SettingScreen> {
                         title: 'Konfirmasi Keluar',
                         subtitle:
                             'Apakah Anda yakin ingin keluar dari akun ini?',
-                        button: Column(
+                        button: Row(
                           children: [
-                            CustomButtonWidgets(
-                              isLoading: state.maybeWhen(
-                                orElse: () {
-                                  return false;
-                                },
-                                loading: () {
-                                  return true;
+                            Expanded(
+                              child: CustomButtonWidgets(
+                                bgButtonColor: AppColor.redColor,
+                                isLoading: state.maybeWhen(
+                                  orElse: () {
+                                    return false;
+                                  },
+                                  loading: () {
+                                    return true;
+                                  },
+                                ),
+                                title: 'Keluar',
+                                onPressed: () {
+                                  state.maybeWhen(
+                                    orElse: () {
+                                      context.read<SignOutBloc>().add(
+                                        SignOutEvent.signOut(),
+                                      );
+                                    },
+                                  );
                                 },
                               ),
-                              title: 'Keluar',
-                              onPressed: () {
-                                state.maybeWhen(
-                                  orElse: () {
-                                    context.read<SignOutBloc>().add(
-                                      SignOutEvent.signOut(),
-                                    );
-                                  },
-                                );
-                              },
                             ),
-                            SizedBox(height: 12),
-                            CustomButtonWidgets(
-                              title: 'Batal',
-                              bgButtonColor: AppColor.greyColor,
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: CustomButtonWidgets(
+                                title: 'Batal',
+                                bgButtonColor: AppColor.greyColor,
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                              ),
                             ),
                           ],
                         ),

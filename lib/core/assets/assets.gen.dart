@@ -17,6 +17,9 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
+  /// File path: assets/icons/add_shop.svg
+  SvgGenImage get addShop => const SvgGenImage('assets/icons/add_shop.svg');
+
   /// File path: assets/icons/ic_dialog_delete.svg
   SvgGenImage get icDialogDelete =>
       const SvgGenImage('assets/icons/ic_dialog_delete.svg');
@@ -36,6 +39,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/ic_dialog_succcess.svg
   SvgGenImage get icDialogSucccess =>
       const SvgGenImage('assets/icons/ic_dialog_succcess.svg');
+
+  /// File path: assets/icons/ic_error_load.svg
+  SvgGenImage get icErrorLoad =>
+      const SvgGenImage('assets/icons/ic_error_load.svg');
 
   /// File path: assets/icons/ic_google.png
   AssetGenImage get icGoogle =>
@@ -68,13 +75,18 @@ class $AssetsIconsGen {
   AssetGenImage get icSettingShop =>
       const AssetGenImage('assets/icons/ic_setting_shop.png');
 
+  /// File path: assets/icons/no_shop.svg
+  SvgGenImage get noShop => const SvgGenImage('assets/icons/no_shop.svg');
+
   /// List of all assets
   List<dynamic> get values => [
+    addShop,
     icDialogDelete,
     icDialogError,
     icDialogInformation,
     icDialogLogout,
     icDialogSucccess,
+    icErrorLoad,
     icGoogle,
     icLogin,
     icRegister,
@@ -83,6 +95,7 @@ class $AssetsIconsGen {
     icSettingManagement,
     icSettingPrinter,
     icSettingShop,
+    noShop,
   ];
 }
 

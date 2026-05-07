@@ -26,6 +26,7 @@ class CustomTextField extends StatelessWidget {
   final String? helperText;
   final int? helperMaxLines;
   final bool? enableInteractiveSelection;
+  final bool isRequired;
   const CustomTextField({
     super.key,
     this.title,
@@ -50,6 +51,7 @@ class CustomTextField extends StatelessWidget {
     this.helperText,
     this.helperMaxLines,
     this.enableInteractiveSelection,
+    this.isRequired = false,
   });
 
   @override
@@ -58,7 +60,22 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         (title != null)
-            ? Text(title ?? 'Change Title', style: AppStyle().blackTextStyle)
+            ? Row(
+                children: [
+                  Text(
+                    title ?? 'Change Title',
+                    style: AppStyle().blackTextStyle,
+                  ),
+                  isRequired
+                      ? Text(
+                          ' *',
+                          style: AppStyle().normalTextStyle.copyWith(
+                            color: Colors.red,
+                          ),
+                        )
+                      : SizedBox(),
+                ],
+              )
             : const SizedBox(),
         const SizedBox(height: 6),
         TextFormField(
@@ -67,8 +84,8 @@ class CustomTextField extends StatelessWidget {
           autofocus: autoFocus,
           keyboardType: textInputType ?? TextInputType.text,
           inputFormatters: textInputFormatter ?? [],
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           // textCapitalization: TextCapitalization.words,
-          
           onChanged: (value) {
             if (onChanged != null) {
               onChanged!(value);
@@ -87,9 +104,7 @@ class CustomTextField extends StatelessWidget {
           enabled: enabled ?? true,
           controller: textEditingController,
           obscureText: obscureText ?? false,
-          style: AppStyle().greyTextStyle.copyWith(
-                fontSize: 14,
-              ),
+          style: AppStyle().greyTextStyle.copyWith(fontSize: 14),
           decoration: InputDecoration(
             fillColor: Color(0xFFF6F8F7),
             filled: true,
@@ -99,10 +114,7 @@ class CustomTextField extends StatelessWidget {
             hintText: hintText,
             hintStyle: AppStyle().greyTextStyle,
             prefixIcon: prefixIcon,
-            prefixIconConstraints: BoxConstraints(
-              minWidth: 40,
-              minHeight:  0,
-            ),
+            prefixIconConstraints: BoxConstraints(minWidth: 40, minHeight: 0),
             suffixIcon: suffixIcon,
             disabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),

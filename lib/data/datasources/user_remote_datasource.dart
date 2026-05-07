@@ -139,34 +139,47 @@ class UserRemoteDatasource {
     try {
       String? imageUrl;
 
-      AppLogger().loggerInfo(
-        'Starting user update',
-        tag: "UserRemoteDatasource",
-        data: {
-          "uuid": user.key,
-          "user": user.toString(),
-          "hasImageFile": imageFile != null,
-        },
-      );
-
       if (imageFile != null) {
         if (user.profilePicture.isNotEmpty) {
           await deleteImage(user.profilePicture);
         }
 
         final uploadResult = await uploadImage(imageFile);
-        imageUrl = uploadResult.fold((l) => null, (r) => r);
+        imageUrl = uploadResult.fold((l) => l, (r) => r);
       }
 
-      await _client
-          .from('users')
-          .update({
-            'name': user.name,
-            'phone': user.phone,
-            'email': user.email,
-            'profile_url': imageUrl,
-          })
-          .eq('firebase_uid', user.key);
+      // await _client
+      //     .from('users')
+      //     .update({
+      //       'name': user.name,
+      //       'phone': user.phone,
+      //       'email': user.email,
+      //       'profile_url': imageUrl,
+      //     })
+      //     .eq('firebase_uid', user.key);
+
+      final data = {
+        'name': user.name,
+        'phone': user.phone,
+        'email': user.email,
+      };
+
+      if (imageUrl != null) {
+        data['profile_url'] = imageUrl;
+      }
+
+      await _client.from('users').update(data).eq('firebase_uid', user.key);
+
+      AppLogger().loggerInfo(
+        'Starting user update',
+        tag: "UserRemoteDatasource",
+        data: {
+          "uuid": user.key,
+          "user": user.toString(),
+          "imageFile": imageUrl,
+          "hasImageFile": imageFile != null,
+        },
+      );
 
       return right("User updated successfully");
     } catch (error) {

@@ -1,4 +1,4 @@
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:supabase_test/data/datasources/auth_remote_datasource.dart';
 import 'package:supabase_test/data/models/request/auth_request.dart';

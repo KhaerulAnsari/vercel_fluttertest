@@ -7,11 +7,11 @@ import 'package:supabase_test/core/components/custom_appbar_widget.dart';
 import 'package:supabase_test/core/components/custom_button_widgets.dart';
 import 'package:supabase_test/core/components/custom_text_field.dart';
 import 'package:supabase_test/core/constants/colors.dart';
+import 'package:supabase_test/core/constants/routes.dart';
 import 'package:supabase_test/core/constants/style.dart';
 import 'package:supabase_test/data/models/request/auth_request.dart';
 import 'package:supabase_test/presentation/auth/bloc/signup_bloc/sign_up_bloc.dart';
 import 'package:supabase_test/presentation/auth/screen/sign_in_screen.dart';
-import 'package:supabase_test/presentation/home/screen/home_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -258,9 +258,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
         state.maybeWhen(
           orElse: () {},
           success: (uuid) {
-            Navigator.pushReplacement(
+            Navigator.pushNamedAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (_) => HomeScreen(uuid: uuid)),
+              AppRoute.mainScreen,
+              (Route<dynamic> route) => false,
             );
           },
           failure: (message) {

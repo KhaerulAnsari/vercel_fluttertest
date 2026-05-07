@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_test/core/assets/assets.gen.dart';
 import 'package:supabase_test/core/components/custom_button_widgets.dart';
 import 'package:supabase_test/core/components/custom_text_field.dart';
+import 'package:supabase_test/core/components/info_dialog.dart';
 import 'package:supabase_test/core/constants/colors.dart';
 import 'package:supabase_test/core/constants/routes.dart';
 import 'package:supabase_test/core/constants/style.dart';
@@ -182,46 +183,54 @@ class _SignInScreenState extends State<SignInScreen> {
           success: (uuid) {
             Navigator.pushNamedAndRemoveUntil(
               context,
-              AppRoute.homeScreen,
-              arguments: uuid,
+              AppRoute.mainScreen,
+              // arguments: uuid,
               (Route<dynamic> route) => false,
             );
           },
           failure: (message) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message), backgroundColor: Colors.red),
+            showDialog(
+              barrierDismissible: false,
+              context: context,
+              builder: (context) => InfoDialog(
+                imageUrl: Assets.icons.icDialogError.path,
+                title: 'Terjadi Kesalahan',
+                subtitle: message,
+                button: CustomButtonWidgets(
+                  bgButtonColor: AppColor.redColor,
+                  title: 'Kembali',
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
             );
           },
         );
       },
       builder: (context, state) {
+        final isLoading = state.maybeWhen(
+          loading: () => true,
+          orElse: () => false,
+        );
+
         return CustomButtonWidgets(
           title: 'Login',
-          isLoading: state.maybeWhen(
-            orElse: () {
-              return false;
-            },
-            loading: () {
-              return true;
-            },
-          ),
-          onPressed: state.maybeWhen(
-            orElse: () {
-              return () {
-                if (!_formKey.currentState!.validate()) {
-                  return;
-                } else {
-                  final data = AuthRequest(
-                    email: emailController.text.trim(),
-                    password: passwordController.text.trim(),
-                  );
+          isLoading: isLoading,
+          onPressed: isLoading
+              ? null
+              : () {
+                  if (!_formKey.currentState!.validate()) {
+                    return;
+                  } else {
+                    final data = AuthRequest(
+                      email: emailController.text.trim(),
+                      password: passwordController.text.trim(),
+                    );
 
-                  context.read<SignInBloc>().add(SignInEvent.signin(data));
-                }
-              };
-            },
-            loading: () => () {},
-          ),
+                    context.read<SignInBloc>().add(SignInEvent.signin(data));
+                  }
+                },
           rightIcon: Icon(Icons.arrow_right_alt, color: AppColor.whiteColor),
         );
       },
@@ -234,7 +243,7 @@ class _SignInScreenState extends State<SignInScreen> {
         state.maybeWhen(
           orElse: () {},
           success: (uuid) {
-             Navigator.pushNamedAndRemoveUntil(
+            Navigator.pushNamedAndRemoveUntil(
               context,
               AppRoute.homeScreen,
               (Route<dynamic> route) => false,

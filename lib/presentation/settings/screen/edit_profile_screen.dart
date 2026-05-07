@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_test/core/assets/assets.gen.dart';
 import 'package:supabase_test/core/components/custom_appbar_widget.dart';
 import 'package:supabase_test/core/components/custom_button_widgets.dart';
@@ -33,6 +36,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  File? selectedImage;
+
+  Future<void> pickImage() async {
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (picked != null) {
+      setState(() {
+        selectedImage = File(picked.path);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,22 +60,99 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               color: AppColor.whiteColor,
               child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: AppColor.greenColor.withValues(alpha: 0.8),
-                    backgroundImage: widget.user.profilePicture.isNotEmpty
-                        ? NetworkImage(widget.user.profilePicture)
-                        : null,
-                    child: widget.user.profilePicture.isNotEmpty
-                        ? null
-                        : Text(
-                            widget.user.name[0].toUpperCase(),
-                            style: AppStyle().whiteColor.copyWith(
-                              fontSize: 18,
-                              fontWeight: AppStyle.semiBold,
+                  SizedBox(
+                    width: 120,
+                    height: 120,
+                    child: Stack(
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          height: double.maxFinite,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColor.greyColor.withValues(alpha: 0.3),
+                            image:
+                                selectedImage != null ||
+                                    widget.user.profilePicture.isNotEmpty
+                                ? DecorationImage(
+                                    image: selectedImage != null
+                                        ? FileImage(selectedImage!)
+                                        : NetworkImage(
+                                            widget.user.profilePicture,
+                                          ),
+
+                                    fit: BoxFit.cover,
+                                  )
+                                : null,
+                          ),
+                          child: selectedImage != null
+                              ? null
+                              : widget.user.profilePicture.isNotEmpty
+                              ? null
+                              : Center(
+                                  child: Text(
+                                    widget.user.name[0].toUpperCase(),
+                                    style: AppStyle().whiteColor.copyWith(
+                                      fontSize: 18,
+                                      fontWeight: AppStyle.semiBold,
+                                    ),
+                                  ),
+                                ),
+                        ),
+
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: GestureDetector(
+                            onTap: () {
+                              pickImage();
+                            },
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  width: 3,
+                                  color: AppColor.whiteColor,
+                                ),
+                                shape: BoxShape.circle,
+                                color: Color(0xFF42A586),
+                              ),
+                              child: Icon(
+                                UniconsLine.camera_plus,
+                                color: AppColor.whiteColor,
+                              ),
                             ),
                           ),
+                        ),
+                      ],
+                    ),
                   ),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     pickImage();
+                  //   },
+                  //   child: CircleAvatar(
+                  //     radius: 50,
+                  //     backgroundColor: AppColor.greenColor.withValues(
+                  //       alpha: 0.8,
+                  //     ),
+                  //     backgroundImage: selectedImage != null
+                  //         ? FileImage(selectedImage!)
+                  //         : widget.user.profilePicture.isNotEmpty
+                  //         ? NetworkImage(widget.user.profilePicture)
+                  //         : null,
+                  //     child: widget.user.profilePicture.isNotEmpty
+                  //         ? null
+                  //         : Text(
+                  //             widget.user.name[0].toUpperCase(),
+                  //             style: AppStyle().whiteColor.copyWith(
+                  //               fontSize: 18,
+                  //               fontWeight: AppStyle.semiBold,
+                  //             ),
+                  //           ),
+                  //   ),
+                  // ),
                   SizedBox(height: 16),
                   Text(
                     widget.user.name,
@@ -123,6 +214,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       state.maybeWhen(
                         orElse: () {},
                         success: (message) {
+                          Navigator.pop(context);
                           showDialog(
                             barrierDismissible: false,
                             context: context,
@@ -174,6 +266,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         title: 'Simpan Perubahan',
                         onPressed: () {
+                          final isNameChanged =
+                              nameController.text != widget.user.name;
+                          final isPhoneChanged =
+                              phoneController.text != widget.user.phone;
+                          final isImageChanged = selectedImage != null;
+
+                          final isChanged =
+                              isNameChanged || isPhoneChanged || isImageChanged;
+
+                          if (!isChanged) {
+                            showDialog(
+                              barrierDismissible: false,
+                              context: context,
+                              builder: (context) => InfoDialog(
+                                imageUrl: Assets.icons.icDialogInformation.path,
+                                title: 'Terjadi Kesalahan',
+                                subtitle:
+                                    'Anda belum melakukan perubahan apapun',
+                                button: CustomButtonWidgets(
+                                  bgButtonColor: AppColor.redColor,
+                                  title: 'Kembali',
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                ),
+                              ),
+                            );
+                            return;
+                          }
+
                           final user = UserModel(
                             key: widget.user.key,
                             name: nameController.text,
@@ -182,10 +304,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             profilePicture: widget.user.profilePicture,
                           );
 
-                          print('Info , ${user.name}, ${user.key}');
-
                           context.read<UpdateProfileBloc>().add(
-                            UpdateProfileEvent.updateProfile(user: user),
+                            UpdateProfileEvent.updateProfile(
+                              user: user,
+                              imageFile: selectedImage,
+                            ),
                           );
                         },
                       );
